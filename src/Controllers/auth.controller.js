@@ -10,7 +10,7 @@ async function register(req, res) {
         { $or: [{ email }, { username }] }
     );
     if (isuserexist) {
-        return res.status(400).json({ message: "User already exists" });
+        return res.status(400).json({ message: "email or username already exists" });
     }      
     const hashedPassword = await bcrypt.hash(password, 10); 
     const newUser = await userModel.create({
@@ -46,10 +46,13 @@ async function register(req, res) {
 
     },process.env.JWT_SECRET,{expiresIn:"1d"});
     
-    res.cookie("token",token,{
-        httpOnly:true,
-        maxAge:24*60*60*1000
-    })
+   res.cookie("token", token, {
+    httpOnly: true,
+    maxAge: 24*60*60*1000,
+    sameSite: "none",   // agar frontend alag domain pe hai
+    secure: true         // https required
+});
+
 
     res.status(201).json({ message: "User registered successfully" ,user:
         {username,email,fullname:{firstname,lastname},role:newUser.role}
@@ -76,10 +79,13 @@ async function login(req, res) {
         username:user.username,
         role:user.role
     },process.env.JWT_SECRET,{expiresIn:"1d"});
-    res.cookie("token",token,{
-        httpOnly:true,
-        maxAge:24*60*60*1000
-    })
+    res.cookie("token", token, {
+    httpOnly: true,
+    maxAge: 24*60*60*1000,
+    sameSite: "none",   // agar frontend alag domain pe hai
+    secure: true         // https required
+});
+
     res.status(200).json({ message: "Login successful",user:
         {username:user.username,email:user.email,fullname:user.fullname,role:user.role}
     });
@@ -91,10 +97,12 @@ async function logout(req, res) {
      if(token){
         await redis.set(`blacklist:${token}`,true,{EX:24*60*60});
     }
-    res.clearCookie("token",{
-        httpOnly:true,
-        secure:true
-    });
+   res.cookie("token", token, {
+    httpOnly: true,
+    sameSite: "none",   // agar frontend alag domain pe hai
+    secure: true         // https required
+});
+
 
     
     res.status(200).json({ message: "Logout successful" });
