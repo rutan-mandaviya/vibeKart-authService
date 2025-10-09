@@ -49,9 +49,10 @@ async function register(req, res) {
    res.cookie("token", token, {
     httpOnly: true,
     maxAge: 24*60*60*1000,
-    sameSite: "none",   // agar frontend alag domain pe hai
-    secure: true         // https required
+    sameSite: "lax",   // local testing ke liye
+    secure: false       // local http ke liye false
 });
+
 
 
     res.status(201).json({ message: "User registered successfully" ,user:
@@ -79,11 +80,11 @@ async function login(req, res) {
         username:user.username,
         role:user.role
     },process.env.JWT_SECRET,{expiresIn:"1d"});
-    res.cookie("token", token, {
+   res.cookie("token", token, {
     httpOnly: true,
     maxAge: 24*60*60*1000,
-    sameSite: "none",   // agar frontend alag domain pe hai
-    secure: true         // https required
+    sameSite: "lax",   // local testing ke liye
+    secure: false       // local http ke liye false
 });
 
     res.status(200).json({ message: "Login successful",user:
@@ -97,11 +98,13 @@ async function logout(req, res) {
      if(token){
         await redis.set(`blacklist:${token}`,true,{EX:24*60*60});
     }
-   res.cookie("token", token, {
+  res.cookie("token", token, {
     httpOnly: true,
-    sameSite: "none",   // agar frontend alag domain pe hai
-    secure: true         // https required
+   
+    sameSite: "lax",   // local testing ke liye
+    secure: false       // local http ke liye false
 });
+
 
 
     
